@@ -1,0 +1,37 @@
+CHANGELOG.md
+  s_a85da5ea18ab50::t_8d3758afc19517 3-6
+backend/app.py
+  s_a85da5ea18ab50::t_8d3758afc19517 111
+frontend/package.json
+  s_a85da5ea18ab50::t_8d3758afc19517 4
+frontend/src/generated/api.d.ts
+  s_a85da5ea18ab50::t_8d3758afc19517 5
+openapi.json
+  s_a85da5ea18ab50::t_8d3758afc19517 5
+compose.yaml
+  s_a85da5ea18ab50::t_8d3758afc19517 3
+README.md
+  s_a85da5ea18ab50::t_8d3758afc19517 12,18
+pyproject.toml
+  s_a85da5ea18ab50::t_8d3758afc19517 3
+frontend/package-lock.json
+  s_a85da5ea18ab50::t_7110f64df6ee16 3,9
+uv.lock
+  s_a85da5ea18ab50::t_e2ae992c8433c0 83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dc730f4a5aac90aedc354e243449e6e3abc60029",
+  "prompts": {},
+  "sessions": {
+    "s_a85da5ea18ab50": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23a05-d743-7f20-af9f-118890afcc82",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Ben Hale <nebhale@nebhale.com>"
+    }
+  }
+}
