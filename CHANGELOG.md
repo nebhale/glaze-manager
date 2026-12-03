@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.11.3](https://github.com/nebhale/glaze-manager/releases/tag/v1.11.3) · 2026-12-02
+
+- Update uv from 0.13.9 to 0.13.10 in the container build.
+- Update pillow-heif from 1.8.1 to 1.9.0 and httpx from 0.28.1 to 0.29.0.
+- Update eight frontend dependencies, including TanStack Query 5.108.4, Lucide React 1.82.0, React Router 7.18.7, Vite 8.4.0, and Playwright 1.65.1.
+
 ## [1.11.2](https://github.com/nebhale/glaze-manager/releases/tag/v1.11.2) · 2026-11-24
 
 - Keep the title and connection indicators sharp below the iOS status bar when opening Glaze Manager from the Home Screen. The header stays visible while scrolling Settings.
