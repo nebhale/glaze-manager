@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.11.4](https://github.com/nebhale/glaze-manager/releases/tag/v1.11.4) · 2026-12-03
+
+- Update the frontend’s transitive cross-spawn dependency from 7.0.6 to 7.1.2.
+
 ## [1.11.3](https://github.com/nebhale/glaze-manager/releases/tag/v1.11.3) · 2026-12-02
 
 - Update uv from 0.13.9 to 0.13.10 in the container build.
