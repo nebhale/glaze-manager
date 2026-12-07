@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.11.6](https://github.com/nebhale/glaze-manager/releases/tag/v1.11.6) · 2026-12-07
+
+- Update FastAPI to 0.165.1 and mark glaze and vessel photo uploads as binary in the OpenAPI contract.
+
 ## [1.11.5](https://github.com/nebhale/glaze-manager/releases/tag/v1.11.5) · 2026-12-07
 
 - Update Lucide React to 1.87.0, Playwright to 1.65.2, the Vite React plugin to 6.3.1, Orval to 8.51.0, and Vite to 8.4.1.
