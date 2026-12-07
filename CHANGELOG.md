@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.11.5](https://github.com/nebhale/glaze-manager/releases/tag/v1.11.5) · 2026-12-07
+
+- Update Lucide React to 1.87.0, Playwright to 1.65.2, the Vite React plugin to 6.3.1, Orval to 8.51.0, and Vite to 8.4.1.
+- Update the setup-uv and setup-node GitHub Actions.
+- Update uv in the container build from 0.13.10 to 0.13.13.
+
 ## [1.11.4](https://github.com/nebhale/glaze-manager/releases/tag/v1.11.4) · 2026-12-03
 
 - Update the frontend’s transitive cross-spawn dependency from 7.0.6 to 7.1.2.
