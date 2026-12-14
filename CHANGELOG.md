@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.11.7](https://github.com/nebhale/glaze-manager/releases/tag/v1.11.7) · 2026-12-14
+
+- Update the uv container image from 0.13.13 to 0.13.15.
+- Update FastAPI to 0.167.0, SQLAlchemy to 2.1.10, and Ruff to 0.17.7.
+- Update Radix Select, TanStack Query, Lucide React, Playwright, Node.js types, Orval, and Vite.
+
 ## [1.11.6](https://github.com/nebhale/glaze-manager/releases/tag/v1.11.6) · 2026-12-07
 
 - Update FastAPI to 0.165.1 and mark glaze and vessel photo uploads as binary in the OpenAPI contract.
