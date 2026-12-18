@@ -58,35 +58,47 @@ async function kilnfire(
   await page.route("**/kilnfire-test-image.png", (route) =>
     route.fulfill({ contentType: "image/png", body: png }),
   );
-  await page.route(/\/api\/v1\/vessels\/\d+(?:\/kilnfire)?$/, async (route) => {
-    const url = new URL(route.request().url());
-    const vesselId = Number(url.pathname.split("/")[4]);
-    const linked = pieces.find((p) => p.vesselId === vesselId);
-    if (
-      url.pathname.endsWith("/kilnfire") &&
-      route.request().method() === "DELETE"
-    ) {
-      if (linked) linked.vesselId = null;
-      const old = await (
-        await request.get(`/api/v1/vessels/${vesselId}`)
-      ).json();
-      return route.fulfill({
-        json: { ...old, source_url: null, kilnfire_link: null },
-      });
-    }
-    if (route.request().method() !== "GET") return route.continue();
-    const response = await route.fetch();
-    const body = await response.json();
-    return route.fulfill({
-      json: {
-        ...body,
-        source_url: linked ? linked.url : null,
-        kilnfire_link: linked
-          ? { endpoint: origin, piece_id: linked.piece_id }
-          : null,
-      },
-    });
-  });
+  async function vesselWithLinks(vesselId: number) {
+    const vessel = await (
+      await request.get(`/api/v1/vessels/${vesselId}`)
+    ).json();
+    const linked = pieces
+      .filter((p) => p.vesselId === vesselId)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    return {
+      ...vessel,
+      source_url: linked[0]?.url ?? null,
+      kilnfire_link: linked.length
+        ? { endpoint: origin, piece_id: linked[0].piece_id }
+        : null,
+      kilnfire_links: linked.map(({ piece_id, url, firing_type }) => ({
+        endpoint: origin,
+        piece_id,
+        url,
+        firing_type,
+      })),
+    };
+  }
+  await page.route(
+    /\/api\/v1\/vessels\/\d+(?:\/kilnfire\?.*)?$/,
+    async (route) => {
+      const url = new URL(route.request().url());
+      const vesselId = Number(url.pathname.split("/")[4]);
+      if (
+        url.pathname.endsWith("/kilnfire") &&
+        route.request().method() === "DELETE"
+      ) {
+        const linked = pieces.find(
+          (p) =>
+            p.vesselId === vesselId &&
+            p.piece_id === Number(url.searchParams.get("piece_id")) &&
+            url.searchParams.get("endpoint") === origin,
+        );
+        if (linked) linked.vesselId = null;
+      } else if (route.request().method() !== "GET") return route.continue();
+      return route.fulfill({ json: await vesselWithLinks(vesselId) });
+    },
+  );
   await page.route(/\/api\/v1\/kilnfire(?:[/?]|$)/, async (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -173,16 +185,7 @@ async function kilnfire(
         });
       }
       piece.vesselId = vessel.id;
-      const result = await (
-        await request.get(`/api/v1/vessels/${vessel.id}`)
-      ).json();
-      return route.fulfill({
-        json: {
-          ...result,
-          source_url: piece.url,
-          kilnfire_link: { endpoint: origin, piece_id: piece.piece_id },
-        },
-      });
+      return route.fulfill({ json: await vesselWithLinks(vessel.id) });
     }
     return route.fulfill({
       status: 404,
@@ -363,7 +366,9 @@ test("search and archive image tiles, import photos, then unlink the vessel", as
   await expect(kilnfireSection).toContainText(`${origin}/pieces/11`);
   await expect(kilnfireSection.getByRole("textbox")).toHaveCount(0);
   await expect(
-    kilnfireSection.getByRole("link", { name: "Open kilnfire in a new tab" }),
+    kilnfireSection.getByRole("link", {
+      name: "Open Bisque #11 in Kilnfire in a new tab",
+    }),
   ).toHaveAttribute("href", `${origin}/pieces/11`);
   await kilnfireSection.screenshot({
     path: testInfo.outputPath("kilnfire-link.png"),
@@ -374,11 +379,13 @@ test("search and archive image tiles, import photos, then unlink the vessel", as
       .getByRole("img"),
   ).toHaveCount(2);
   await kilnfireSection
-    .getByRole("button", { name: "Unlink", exact: true })
+    .getByRole("button", { name: "Unlink Bisque #11", exact: true })
     .click();
   await expect(kilnfireSection).toHaveCount(0);
   await expect(
-    detail.getByRole("link", { name: "Open kilnfire in a new tab" }),
+    detail.getByRole("link", {
+      name: "Open Bisque #11 in Kilnfire in a new tab",
+    }),
   ).toHaveCount(0);
   await page.goto("/vessels/import");
   await expect(page.getByRole("article")).toHaveCount(3);
@@ -397,6 +404,7 @@ test("search and archive image tiles, import photos, then unlink the vessel", as
 test("choose an existing vessel in the import dialog and prompt for expired sign-in", async ({
   page,
   request,
+  hasTouch,
 }, testInfo) => {
   const remote = await kilnfire(page, request);
   const vessel = await (
@@ -439,7 +447,8 @@ test("choose an existing vessel in the import dialog and prompt for expired sign
     exact: true,
   });
   await expect(importButton).toBeDisabled();
-  await picker.click();
+  if (hasTouch) await dialog.getByRole("button", { name: "Show vessels" }).tap();
+  else await picker.click();
   const list = dialog.getByRole("listbox", { name: "Vessels", exact: true });
   await expect(list.getByRole("option").first()).toContainText("Alpha bowl");
   const names = await list.locator(".vessel-picker-name").allTextContents();
@@ -450,9 +459,12 @@ test("choose an existing vessel in the import dialog and prompt for expired sign
   );
   await picker.fill("no matching vessel");
   await expect(list).toHaveText("No matching vessels.");
-  await picker.fill("Before import");
-  await expect(list.getByRole("option")).toHaveCount(1);
-  await list.getByRole("option").click();
+  await picker.clear();
+  await picker.pressSequentially("Before import");
+  const match = list.getByRole("option");
+  await expect(match).toHaveText(`${vessel.name}#${vessel.id}`);
+  if (hasTouch) await match.tap();
+  else await match.click();
   await expect(picker).toHaveValue(vessel.name);
   await expect(importButton).toBeEnabled();
   await picker.fill(`#${vessel.id}`);
@@ -503,4 +515,64 @@ test("choose an existing vessel in the import dialog and prompt for expired sign
   await expect(
     page.getByRole("button", { name: "Sign in", exact: true }),
   ).toBeVisible();
+});
+
+test("keep both firing links and all photos on one vessel, then unlink just one", async ({
+  page,
+  request,
+}, testInfo) => {
+  await kilnfire(page, request);
+  await page.goto("/vessels/import");
+  const startImport = (name: string) =>
+    page
+      .getByRole("article", { name, exact: true })
+      .getByRole("button", { name: "Import", exact: true })
+      .click();
+  const dialog = page.getByRole("dialog");
+  const submit = dialog.getByRole("button", { name: "Import", exact: true });
+  const openVessel = page.getByRole("link", { name: /Open vessel #/ });
+  await startImport("Carved cup");
+  await submit.click();
+  await expect(openVessel).toBeVisible();
+  const vesselPath = await openVessel.getAttribute("href");
+  const number = vesselPath!.split("/").pop();
+
+  await startImport("Tall vase");
+  await dialog.getByRole("radio", { name: "Existing vessel" }).check();
+  await dialog.getByRole("combobox").fill("carved");
+  await dialog
+    .getByRole("option")
+    .filter({ hasText: `Carved cup#${number}` })
+    .click();
+  await submit.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(openVessel).toHaveAttribute("href", vesselPath!);
+  await openVessel.click();
+
+  const links = page.getByRole("region", { name: "Kilnfire", exact: true });
+  const photos = page
+    .getByRole("region", { name: "Photos", exact: true })
+    .getByRole("img");
+  await expect(photos).toHaveCount(3);
+  await expect(links.getByRole("link", { name: /Glaze/ })).toHaveAttribute(
+    "href",
+    `${origin}/pieces/12`,
+  );
+  await expect(links.getByRole("link", { name: /Bisque/ })).toHaveAttribute(
+    "href",
+    `${origin}/pieces/11`,
+  );
+  await links.screenshot({ path: testInfo.outputPath("kilnfire-links.png") });
+  await links.getByRole("button", { name: "Unlink Bisque #11" }).click();
+  await expect(links.getByRole("link")).toHaveCount(1);
+  await expect(links.getByRole("link")).toHaveAttribute(
+    "href",
+    `${origin}/pieces/12`,
+  );
+  await expect(photos).toHaveCount(3);
+  await page.goto("/vessels/import");
+  await expect(page.getByRole("article").getByRole("heading")).toHaveText([
+    "Wide bowl",
+    "Carved cup",
+  ]);
 });

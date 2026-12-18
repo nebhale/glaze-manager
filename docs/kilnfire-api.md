@@ -259,23 +259,31 @@ billing, dimensions, and other account information are not imported into vessels
 
 The cache also retains archived choices and the optional vessel association.
 Linked pieces are excluded even when Show archived is enabled. Each source piece
-can link to one vessel, and each vessel can link to one source piece. A vessel's
-foreign key uses `ON DELETE SET NULL`; deletion releases its source piece without
-discarding the cache. Manual unlinking clears the association and restores the
-candidate without deleting local photos.
+can link to one vessel. A vessel can collect multiple pieces, such as separate
+bisque and glaze firings. The vessel picker searches all vessels by name or
+number, including those already linked. The foreign key uses `ON DELETE SET NULL`
+so deleting a vessel releases all its pieces without discarding the cache.
 
 Importing rechecks the current member's piece list and fetches fresh details.
 The name, all photos, source URL, and association are saved together. If any photo
 fails, the vessel and link stay unchanged. Repeated requests for an already
 imported piece return its linked vessel without duplicating photos. Existing
-vessels retain their local number, location, archive status, photos, and glaze
-applications; only their name and source URL are replaced, and photos are added.
+vessels retain their local number, clay body, location, archive status, photos,
+key photo, glaze applications, and earlier links. Each new piece updates the
+name and source URL and adds its photos.
 The expected existing name prevents importing over a simultaneous name edit.
 
-The optional `Vessel.source_url` field is read-only and appears as **Kilnfire**
-on the vessel page, with the same open-link action as other URL fields. Only
-importing/linking populates it; unlinking clears it. Manual vessel creation
-and edits cannot set or change this field.
+Vessel details include `kilnfire_links` with the studio endpoint, piece ID, URL,
+and firing type for each piece, newest creation date first. For compatibility,
+`source_url` and `kilnfire_link` identify the most recently imported piece.
+Manual vessel creation and edits cannot change the links.
+
+To remove one link, send `DELETE /api/v1/vessels/{vessel_id}/kilnfire` with
+the `endpoint` and `piece_id` query parameters. This keeps all photos and
+other links. If the removed link supplied `source_url`, the newest remaining
+piece takes its place, or both singular fields clear if no links remain.
+Requests without parameters still work for a single link and return HTTP 409
+when multiple pieces are linked.
 
 ## Sources
 

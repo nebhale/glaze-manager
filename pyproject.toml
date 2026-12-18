@@ -1,6 +1,6 @@
 [project]
 name = "glaze-manager"
-version = "1.11.7"
+version = "1.12.0"
 description = "A small studio inventory for pottery glazes"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

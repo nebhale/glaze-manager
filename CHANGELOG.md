@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.12.0](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.0) · 2026-12-17
+
+- Find vessels that already have a Kilnfire link when importing another firing. Keep the bisque and glaze links, all photos, and the key photo on the same vessel.
+- Open or unlink each Kilnfire piece separately. Unlinking keeps all photos and the other links.
+- Fix taps on the vessel dropdown and search results in mobile Safari.
+
 ## [1.11.7](https://github.com/nebhale/glaze-manager/releases/tag/v1.11.7) · 2026-12-14
 
 - Update the uv container image from 0.13.13 to 0.13.15.

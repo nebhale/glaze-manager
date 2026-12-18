@@ -1,15 +1,18 @@
 import io
 import json
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from http.cookies import SimpleCookie
 from urllib.parse import parse_qs
 
 import httpx
 import pytest
+from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy import select
 
 from backend import models as m
+from backend.app import create_app
 
 ORIGIN = "https://studio.kilnfire.com"
 LOGIN = {"email": "potter@example.com", "password": "a private test password"}
@@ -346,9 +349,7 @@ def test_import_copies_all_images_and_is_idempotent_then_unlink_and_delete_resto
     assert client.get(first["photos"][0]["url"]).status_code == 200
 
 
-def test_import_into_existing_preserves_local_data_and_prevents_silent_relinking(
-    client, studio, catalog
-):
+def test_import_into_existing_preserves_local_data_and_checks_name(client, studio, catalog):
     connect(client)
     refresh(client)
     vessel = client.post("/api/v1/vessels", json={"name": "Existing", "location": "Shelf"}).json()
@@ -370,13 +371,103 @@ def test_import_into_existing_preserves_local_data_and_prevents_silent_relinking
     assert len(result["applications"]) == 1 and len(result["photos"]) == 3
     assert result["photos"][0] == photo
     assert all(not p["cover"] for p in result["photos"][1:])
-    assert client.get("/api/v1/kilnfire/vessel-options").json() == []
-    assert (
-        imported(client, 20, vessel_id=vessel["id"], expected_name="Basalt cup").status_code == 409
-    )
-    client.delete(f"{path}/kilnfire").raise_for_status()
     options = client.get("/api/v1/kilnfire/vessel-options", params={"q": f"#{vessel['id']}"}).json()
     assert options == [{"id": vessel["id"], "name": "Basalt cup", "archived": True}]
+
+
+def test_search_and_import_another_firing_on_an_already_linked_vessel(client, studio):
+    studio.pieces[20] = source_piece(20, "Basalt cup", "Glaze", "2026-10-03T00:00:00Z")
+    connect(client)
+    refresh(client)
+    first = imported(client).json()
+    vessel_id = first["id"]
+    path = f"/api/v1/vessels/{vessel_id}"
+    for term in ("basalt", "Basalt cup", f"#{vessel_id}"):
+        assert client.get("/api/v1/kilnfire/vessel-options", params={"q": term}).json() == [
+            {"id": vessel_id, "name": "Basalt cup", "archived": False}
+        ]
+
+    destination = {"vessel_id": vessel_id, "expected_name": first["name"]}
+    studio.failed_photo = "/1/pieces/20.png"
+    assert imported(client, 20, **destination).status_code == 502
+    assert client.get(path).json() == first
+    studio.failed_photo = None
+    second = imported(client, 20, **destination)
+    assert second.status_code == 200, second.text
+    result = second.json()
+    assert result["id"] == vessel_id
+    assert result["photos"][:2] == first["photos"]
+    assert len(result["photos"]) == 3 and not result["photos"][2]["cover"]
+    assert result["source_url"] == f"{ORIGIN}/pieces/20"
+    assert result["kilnfire_link"] == {"endpoint": ORIGIN, "piece_id": 20}
+    assert [(link["url"], link["firing_type"]) for link in result["kilnfire_links"]] == [
+        (f"{ORIGIN}/pieces/20", "Glaze"),
+        (f"{ORIGIN}/pieces/10", "Bisque"),
+    ]
+    refresh(client)
+    assert [p["piece_id"] for p in candidates(client)["items"]] == [30]
+    assert imported(client, 20, **destination).json() == result
+    assert imported(client, 10, **destination).json() == result
+    other = client.post("/api/v1/vessels", json={"name": "Other"}).json()
+    assert imported(client, 10, vessel_id=other["id"], expected_name="Other").status_code == 409
+
+    # A legacy client cannot accidentally remove the wrong link.
+    unlink = f"{path}/kilnfire"
+    assert client.delete(unlink).status_code == 409
+    assert client.delete(unlink, params={"piece_id": 20}).status_code == 422
+    assert client.get(path).json() == result
+    remaining = client.delete(unlink, params={"endpoint": ORIGIN, "piece_id": 20}).json()
+    assert remaining["kilnfire_links"] == first["kilnfire_links"]
+    assert remaining["source_url"] == first["source_url"]
+    assert remaining["kilnfire_link"] == first["kilnfire_link"]
+    assert remaining["photos"] == result["photos"]
+    assert [p["piece_id"] for p in candidates(client)["items"]] == [20, 30]
+
+
+def test_upgrade_allows_multiple_links_and_delete_releases_them(tmp_path):
+    app = create_app(tmp_path)
+    remote = Studio()
+    app.state.kilnfire_transport = httpx.MockTransport(remote.transport)
+    with TestClient(app) as client:
+        connect(client)
+        refresh(client)
+        first = imported(client).json()
+    with sqlite3.connect(tmp_path / "glaze.db") as db:
+        db.execute("DROP INDEX ix_kilnfire_pieces_vessel_id")
+        db.execute("CREATE UNIQUE INDEX ix_kilnfire_pieces_vessel_id ON kilnfire_pieces(vessel_id)")
+    path = f"/api/v1/vessels/{first['id']}"
+    with TestClient(app) as client:
+        assert client.get(path).json() == first
+        second = imported(client, 20, vessel_id=first["id"], expected_name=first["name"])
+        assert second.status_code == 200, second.text
+    with TestClient(app) as client:
+        assert len(client.get(path).json()["kilnfire_links"]) == 2
+        client.delete(path).raise_for_status()
+        assert candidates(client)["total"] == 3
+
+
+def test_unlink_distinguishes_the_same_piece_number_at_different_studios(client, studio):
+    connect(client)
+    refresh(client)
+    first = imported(client).json()
+    second_studio = "https://other.kilnfire.com"
+    client.put("/api/v1/kilnfire", json={"endpoint": second_studio}).raise_for_status()
+    client.post("/api/v1/kilnfire/login", json=LOGIN).raise_for_status()
+    refresh(client)
+    second = client.post(
+        "/api/v1/kilnfire/pieces/10/import",
+        json={"endpoint": second_studio, "vessel_id": first["id"], "expected_name": first["name"]},
+    ).json()
+    assert len(second["kilnfire_links"]) == 2
+    path = f"/api/v1/vessels/{first['id']}/kilnfire"
+    remaining = client.delete(path, params=first["kilnfire_link"]).json()
+    assert [link["endpoint"] for link in remaining["kilnfire_links"]] == [second_studio]
+    assert remaining["source_url"] == f"{second_studio}/pieces/10"
+    assert remaining["photos"] == second["photos"]
+    assert client.delete(path, params=first["kilnfire_link"]).json() == remaining
+    last = client.delete(path, params=second["kilnfire_link"]).json()
+    assert last["kilnfire_links"] == [] and last["source_url"] is None
+    assert last["photos"] == second["photos"]
 
 
 def test_failed_photo_download_rolls_back_the_entire_import(client, studio):

@@ -212,12 +212,67 @@ function ApplicationRow({
   );
 }
 
+function KilnfireLinks({ vessel }: { vessel: Vessel }) {
+  const unlink = useSave();
+  if (!vessel.kilnfire_links.length) return null;
+  return (
+    <section className="detail-section vessel-kilnfire" aria-label="Kilnfire">
+      <div className="section-heading">
+        <h3>Kilnfire</h3>
+      </div>
+      <ul className="record-list">
+        {vessel.kilnfire_links.map((link) => {
+          const params = new URLSearchParams({
+            endpoint: link.endpoint,
+            piece_id: String(link.piece_id),
+          });
+          const path = `/vessels/${vessel.id}/kilnfire?${params}`;
+          const firing = link.firing_type || "Not assigned";
+          const label = `${firing} #${link.piece_id}`;
+          return (
+            <li key={link.url} className="kilnfire-vessel-link">
+              <span>
+                <strong>{firing}</strong>
+                {link.endpoint}
+                <wbr />
+                {link.url.slice(link.endpoint.length)}
+              </span>
+              <a
+                className="icon-button"
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Open ${label} in Kilnfire in a new tab`}
+                title="Open in Kilnfire"
+              >
+                <ExternalLink size={16} aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                className="button secondary"
+                aria-label={`Unlink ${label}`}
+                disabled={unlink.isPending}
+                onClick={() => unlink.mutate({ path, method: "DELETE" })}
+              >
+                <Unlink size={15} aria-hidden="true" />
+                {unlink.isPending && unlink.variables.path === path
+                  ? "Unlinking…"
+                  : "Unlink"}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <ErrorMessage error={unlink.error} />
+    </section>
+  );
+}
+
 function VesselDetail({ id, onClose }: { id: string; onClose: () => void }) {
   const path = `/vessels/${id}`;
   const query = useApi<Vessel>(path);
   const [adding, setAdding] = useState(false);
   const archive = useSave();
-  const unlink = useSave();
   const deletion = useSave(() => {
     forgetDrafts(path);
     onClose();
@@ -347,46 +402,7 @@ function VesselDetail({ id, onClose }: { id: string; onClose: () => void }) {
               />
             )}
           </section>
-          {vessel.kilnfire_link && (
-            <section
-              className="detail-section vessel-kilnfire"
-              aria-label="Kilnfire"
-            >
-              <div className="section-heading">
-                <h3>Kilnfire</h3>
-                <button
-                  type="button"
-                  className="button secondary"
-                  disabled={unlink.isPending}
-                  onClick={() =>
-                    unlink.mutate({
-                      path: `${path}/kilnfire`,
-                      method: "DELETE",
-                    })
-                  }
-                >
-                  <Unlink size={15} aria-hidden="true" />
-                  {unlink.isPending ? "Unlinking…" : "Unlink"}
-                </button>
-              </div>
-              {vessel.source_url && (
-                <div className="kilnfire-vessel-link">
-                  <span>{vessel.source_url}</span>
-                  <a
-                    className="icon-button"
-                    href={vessel.source_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Open kilnfire in a new tab"
-                    title="Open kilnfire in a new tab"
-                  >
-                    <ExternalLink size={16} aria-hidden="true" />
-                  </a>
-                </div>
-              )}
-              <ErrorMessage error={unlink.error} />
-            </section>
-          )}
+          <KilnfireLinks vessel={vessel} />
         </>
       )}
     </DetailPane>

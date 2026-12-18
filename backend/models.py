@@ -170,8 +170,12 @@ class KilnfirePiece(Base):
     hidden: Mapped[bool] = mapped_column(Boolean, default=False)
     available: Mapped[bool] = mapped_column(Boolean, default=True)
     vessel_id: Mapped[int | None] = mapped_column(
-        ForeignKey("vessels.id", ondelete="SET NULL"), unique=True, index=True
+        ForeignKey("vessels.id", ondelete="SET NULL"), index=True
     )
+
+    @property
+    def url(self) -> str:
+        return f"{self.endpoint}/pieces/{self.piece_id}"
 
 
 class Device(Base):

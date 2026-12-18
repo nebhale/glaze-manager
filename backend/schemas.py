@@ -137,9 +137,15 @@ class KilnfireLink(Schema):
     piece_id: int
 
 
+class KilnfirePieceLink(KilnfireLink):
+    url: str
+    firing_type: str | None
+
+
 class VesselOut(VesselSummary):
     applications: list[ApplicationOut]
     kilnfire_link: KilnfireLink | None = None
+    kilnfire_links: list[KilnfirePieceLink]
 
 
 class KilnfireEndpoint(Schema):

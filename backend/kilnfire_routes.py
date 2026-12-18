@@ -10,11 +10,7 @@ from . import models as m
 from . import schemas as s
 from .kilnfire import AUTH_MESSAGE, KilnfireClient, KilnfireError, LoginRequired, normalize_piece
 from .photos import encode_photo
-from .services import require, vessel_view
-
-
-def piece_url(piece):
-    return f"{piece.endpoint}/pieces/{piece.piece_id}"
+from .services import linked_pieces, require, vessel_view
 
 
 def candidate(piece):
@@ -24,7 +20,7 @@ def candidate(piece):
         "name": piece.name,
         "firing_type": piece.firing_type,
         "created_at": piece.created_at,
-        "url": piece_url(piece),
+        "url": piece.url,
         "thumbnail_url": images[0]["thumb"] if images else None,
         "image_count": len(images),
         "archived": piece.hidden,
@@ -223,14 +219,7 @@ def install_kilnfire(app, sessions, media, events):
                 matching |= m.Vessel.id == term.removeprefix("#")
             rows = db.scalars(
                 select(m.Vessel)
-                .where(
-                    matching
-                    & ~m.Vessel.id.in_(
-                        select(m.KilnfirePiece.vessel_id).where(
-                            m.KilnfirePiece.vessel_id.is_not(None)
-                        )
-                    )
-                )
+                .where(matching)
                 .order_by(func.lower(m.Vessel.name), m.Vessel.id)
                 .limit(50)
             )
@@ -290,23 +279,17 @@ def install_kilnfire(app, sessions, media, events):
                         raise HTTPException(409, "This piece is already linked to another vessel.")
                     return vessel_view(db, require(db, m.Vessel, row.vessel_id))
                 if body.vessel_id is None:
-                    vessel = m.Vessel(name=values["name"], source_url=piece_url(row))
+                    vessel = m.Vessel(name=values["name"], source_url=row.url)
                     db.add(vessel)
                     db.flush()
                 else:
                     vessel = require(db, m.Vessel, body.vessel_id)
-                    if db.scalar(
-                        select(m.KilnfirePiece).where(m.KilnfirePiece.vessel_id == vessel.id)
-                    ):
-                        raise HTTPException(
-                            409, "This vessel already has a Kilnfire link. Unlink it first."
-                        )
                     if body.expected_name is None or vessel.name != body.expected_name:
                         raise HTTPException(
                             409,
                             "The vessel name changed. Choose the vessel again before importing.",
                         )
-                    vessel.name, vessel.source_url = values["name"], piece_url(row)
+                    vessel.name, vessel.source_url = values["name"], row.url
                 has_cover = bool(vessel.photos)
                 for index, (full, thumb) in enumerate(photos):
                     key = str(uuid4())
@@ -336,13 +319,26 @@ def install_kilnfire(app, sessions, media, events):
         return result
 
     @app.delete("/api/v1/vessels/{vessel_id}/kilnfire", response_model=s.VesselOut)
-    def unlink(vessel_id: int):
+    def unlink(vessel_id: int, endpoint: str | None = None, piece_id: int | None = None):
+        if (endpoint is None) != (piece_id is None):
+            raise HTTPException(422, "Provide both the studio and piece number.")
         with gate, sessions.begin() as db:
             db.execute(text("BEGIN IMMEDIATE"))
             vessel = require(db, m.Vessel, vessel_id)
-            row = db.scalar(select(m.KilnfirePiece).where(m.KilnfirePiece.vessel_id == vessel_id))
+            pieces = linked_pieces(db, vessel_id)
+            if endpoint is None:
+                # Older clients can still unlink a single, unambiguous piece.
+                if len(pieces) > 1:
+                    raise HTTPException(409, "Choose which Kilnfire piece to unlink.")
+                row = pieces[0] if pieces else None
+            else:
+                row = next(
+                    (p for p in pieces if p.endpoint == endpoint and p.piece_id == piece_id),
+                    None,
+                )
             if row:
-                vessel.source_url = None
+                if vessel.source_url == row.url:
+                    vessel.source_url = next((p.url for p in pieces if p != row), None)
                 row.vessel_id, row.hidden = None, False
                 db.flush()
             result = vessel_view(db, vessel)
