@@ -9,13 +9,13 @@ Glaze Manager keeps a pottery studio’s glaze jars, shelf locations, and remain
 
 ## Quick start
 
-Run the published Linux image on an AMD64 or ARM64 host with Docker Compose. Download the [1.11.7 Compose file](https://raw.githubusercontent.com/nebhale/glaze-manager/v1.11.7/compose.yaml) into a directory for the studio, then run:
+Run the published Linux image on an AMD64 or ARM64 host with Docker Compose. Download the [1.12.0 Compose file](https://raw.githubusercontent.com/nebhale/glaze-manager/v1.12.0/compose.yaml) into a directory for the studio, then run:
 
 ```sh
 docker compose up -d
 ```
 
-Open [Glaze Manager](http://localhost:8000). The Compose file pins the image to `ghcr.io/nebhale/glaze-manager:1.11.7`. A named volume stores the SQLite database, glaze photos, and weight history between restarts.
+Open [Glaze Manager](http://localhost:8000). The Compose file pins the image to `ghcr.io/nebhale/glaze-manager:1.12.0`. A named volume stores the SQLite database, glaze photos, and weight history between restarts.
 
 The default address is loopback. To connect phones and scales, set `GLAZE_BIND_ADDRESS` to your server’s trusted LAN address and run Compose again. Anyone who can reach the app can change inventory. Restrict remote access to a VPN or an authenticated HTTPS proxy.
 
@@ -48,9 +48,13 @@ Jar details also list the vessels that use the jar’s glaze. All jars of the sa
 
 In **Settings → Kilnfire**, enter your studio address (for example, `https://marinpottery.kilnfire.com`) and sign in. Glaze Manager saves only the session and renewal tokens; it never saves your email or password. It renews the session when Kilnfire allows it and prompts you to sign in again when renewal fails. **Disconnect** removes the saved tokens while keeping existing imports and archived choices.
 
-Choose **Import** in **Vessels** to browse pieces as photo tiles. Items appear newest first. Use the header search to find a short description. An unassigned piece displays **Not assigned**. Import into a new vessel, or choose an existing vessel to update its name, add the Kilnfire photos, and set its read-only **Kilnfire** link. Existing photos, location, archive status, and glaze applications are preserved.
+Choose **Import** in **Vessels** to browse pieces as photo tiles. Items appear newest first. Use the header search to find a short description. An unassigned piece displays **Not assigned**.
 
-Imported pieces disappear from the candidate list. **Archive** sets aside other items; use **Show archived** at the bottom and **Restore** to return them to the active list. The **Kilnfire** section below **Glazes** shows the piece URL and an **Unlink** action, which returns the piece to the candidates while keeping the vessel and photos. Deleting the vessel also releases the link. Each visit refreshes the member's piece list; importing a piece copies its photos locally without setting up ongoing synchronization.
+Import into a new vessel or choose **Existing vessel** and search by name or number. If Kilnfire lists the bisque and glaze firings separately, import both into the same vessel. Each import updates the vessel name and adds the piece link and photos. Earlier links, photos, key photo, clay body, location, archive status, and glaze applications stay in place.
+
+The **Kilnfire** section below **Glazes** shows each firing and its URL. Choose **Unlink** beside a piece to return just that piece to the import list. All photos and other links stay with the vessel. Deleting the vessel releases all its links.
+
+Imported pieces disappear from the candidate list. **Archive** sets aside other items. Use **Show archived** at the bottom and **Restore** to return them to the active list. Each visit refreshes the member's piece list. Importing a piece copies its photos locally without setting up ongoing synchronization.
 
 ## Run and integrate
 

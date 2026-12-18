@@ -151,7 +151,8 @@ export function VesselPicker({
           aria-label="Show vessels"
           tabIndex={-1}
           disabled={disabled}
-          onPointerDown={(event) => event.preventDefault()}
+          // Keep focus in the input. Canceling pointerdown also cancels taps in WebKit.
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
             input.current?.focus();
             setOpen(!open);
@@ -180,7 +181,7 @@ export function VesselPicker({
                 aria-selected={value?.id === vessel.id}
                 data-active={active === vessel.id || undefined}
                 className="autocomplete-option vessel-picker-option"
-                onPointerDown={(event) => event.preventDefault()}
+                onMouseDown={(event) => event.preventDefault()}
                 onMouseMove={() => setActive(vessel.id)}
                 onClick={() => choose(vessel)}
               >

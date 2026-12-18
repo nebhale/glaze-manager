@@ -101,6 +101,13 @@ def create_app(data_dir: Path | None = None):
                 )
             if "source_url" not in vessel_columns:
                 connection.exec_driver_sql("ALTER TABLE vessels ADD COLUMN source_url VARCHAR")
+            # Earlier releases allowed only one Kilnfire piece per vessel.
+            for index in inspect(connection).get_indexes("kilnfire_pieces"):
+                if index["name"] == "ix_kilnfire_pieces_vessel_id" and index["unique"]:
+                    connection.exec_driver_sql("DROP INDEX ix_kilnfire_pieces_vessel_id")
+                    connection.exec_driver_sql(
+                        "CREATE INDEX ix_kilnfire_pieces_vessel_id ON kilnfire_pieces(vessel_id)"
+                    )
         with sessions() as db:
             if db.get(m.Setting, 1) is None:
                 db.add(m.Setting(id=1))
@@ -108,7 +115,7 @@ def create_app(data_dir: Path | None = None):
         yield
         engine.dispose()
 
-    app = FastAPI(title="Glaze Manager", version="1.11.7", lifespan=lifespan)
+    app = FastAPI(title="Glaze Manager", version="1.12.0", lifespan=lifespan)
     app.state.engine = engine
     app.state.sessions = sessions
 

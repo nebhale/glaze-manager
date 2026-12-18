@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Glaze Manager",
-    "version": "1.11.7"
+    "version": "1.12.0"
   },
   "paths": {
     "/healthz": {
@@ -3074,6 +3074,38 @@
               "type": "integer",
               "title": "Vessel Id"
             }
+          },
+          {
+            "name": "endpoint",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Endpoint"
+            }
+          },
+          {
+            "name": "piece_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Piece Id"
+            }
           }
         ],
         "responses": {
@@ -4824,6 +4856,42 @@
         ],
         "title": "KilnfireLogin"
       },
+      "KilnfirePieceLink": {
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "title": "Endpoint"
+          },
+          "piece_id": {
+            "type": "integer",
+            "title": "Piece Id"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "firing_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firing Type"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "endpoint",
+          "piece_id",
+          "url",
+          "firing_type"
+        ],
+        "title": "KilnfirePieceLink"
+      },
       "KilnfireRefresh": {
         "properties": {
           "count": {
@@ -6048,6 +6116,13 @@
                 "type": "null"
               }
             ]
+          },
+          "kilnfire_links": {
+            "items": {
+              "$ref": "#/components/schemas/KilnfirePieceLink"
+            },
+            "type": "array",
+            "title": "Kilnfire Links"
           }
         },
         "additionalProperties": false,
@@ -6057,7 +6132,8 @@
           "archived",
           "id",
           "photos",
-          "applications"
+          "applications",
+          "kilnfire_links"
         ],
         "title": "VesselOut"
       },

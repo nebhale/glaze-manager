@@ -31,8 +31,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 .kilnfire-vessel-link > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.kilnfire-vessel-link strong { display: block; margin-bottom: 4px; }
+.kilnfire-vessel-link + .kilnfire-vessel-link { border-top: 1px solid var(--line); padding-top: 12px; }
 .kilnfire-vessel-link > .icon-button { flex-shrink: 0; color: var(--purple); }
 .kilnfire-connection { display: grid; gap: 18px; }
 .kilnfire-login-fields { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -687,8 +690,7 @@ code {
 .detail-section.no-divider {
   border-bottom: 0;
 }
-.vessel-glazes .section-heading,
-.vessel-kilnfire .section-heading {
+.vessel-glazes .section-heading {
   justify-content: space-between;
 }
 .facts {

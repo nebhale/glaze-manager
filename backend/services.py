@@ -92,17 +92,40 @@ def application_view(db, application):
     return db.execute(query).mappings().one()
 
 
+def linked_pieces(db, vessel_id):
+    return db.scalars(
+        select(m.KilnfirePiece)
+        .where(m.KilnfirePiece.vessel_id == vessel_id)
+        .order_by(
+            m.KilnfirePiece.created_at.desc().nulls_last(),
+            m.KilnfirePiece.piece_id.desc(),
+            m.KilnfirePiece.endpoint,
+        )
+    ).all()
+
+
 def vessel_view(db, vessel):
     query = (
         applications_query()
         .where(m.GlazeApplication.vessel_id == vessel.id)
         .order_by(m.GlazeApplication.created_at, m.GlazeApplication.id)
     )
-    link = db.scalar(select(m.KilnfirePiece).where(m.KilnfirePiece.vessel_id == vessel.id))
+    pieces = linked_pieces(db, vessel.id)
+    # Keep the singular link consistent with source_url for older clients.
+    link = next((piece for piece in pieces if piece.url == vessel.source_url), None)
     return {
         **vessel_summary(vessel),
         "applications": db.execute(query).mappings().all(),
         "kilnfire_link": {"endpoint": link.endpoint, "piece_id": link.piece_id} if link else None,
+        "kilnfire_links": [
+            {
+                "endpoint": piece.endpoint,
+                "piece_id": piece.piece_id,
+                "url": piece.url,
+                "firing_type": piece.firing_type,
+            }
+            for piece in pieces
+        ],
     }
 
 
