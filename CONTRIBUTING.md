@@ -23,7 +23,7 @@ npm run build --prefix frontend
 (cd frontend && npx playwright install chromium && npm run test:e2e)
 ```
 
-The browser suite starts an isolated server on port 8001. CI checks the generated API contract, exercises the desktop and phone UI, and builds and smoke-tests the production container on AMD64 and ARM64 runners. All three required checks must pass before squash merge. Dependabot opens weekly updates for Python, npm, Docker, and GitHub Actions.
+The browser suite starts an isolated server on port 8001. CI checks the generated API contract, exercises the desktop and phone UI, and builds and smoke-tests the production container on AMD64 and ARM64 runners. All three required checks must pass before squash merge. Dependabot checks for Python, npm, Docker, and GitHub Actions updates at 9 a.m. Pacific each weekday.
 
 ## Publishing
 
