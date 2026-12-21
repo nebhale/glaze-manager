@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.12.1](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.1) · 2026-12-21
+
+- Update FastAPI to 0.168.2, python-multipart to 0.0.36, and Ruff to 0.17.8.
+- Update the uv container image from 0.13.15 to 0.14.0.
+- Update Radix Select, TanStack Query, Lucide React, React Router, Playwright, React types, Orval, TypeScript, and Vite.
+
 ## [1.12.0](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.0) · 2026-12-17
 
 - Find vessels that already have a Kilnfire link when importing another firing. Keep the bisque and glaze links, all photos, and the key photo on the same vessel.
