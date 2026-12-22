@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.12.2](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.2) · 2026-12-22
+
+- Update FastAPI to 0.168.3 and python-multipart to 0.0.37.
+
 ## [1.12.1](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.1) · 2026-12-21
 
 - Update FastAPI to 0.168.2, python-multipart to 0.0.36, and Ruff to 0.17.8.
