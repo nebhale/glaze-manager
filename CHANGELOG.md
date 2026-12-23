@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.12.3](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.3) · 2026-12-23
+
+- Update TanStack React Query and Query Core to 5.108.9.
+
 ## [1.12.2](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.2) · 2026-12-22
 
 - Update FastAPI to 0.168.3 and python-multipart to 0.0.37.
