@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.12.4](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.4) · 2026-12-24
+
+- Update Vite to 8.4.5 for frontend builds.
+
 ## [1.12.3](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.3) · 2026-12-23
 
 - Update TanStack React Query and Query Core to 5.108.9.
