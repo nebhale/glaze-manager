@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.12.5](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.5) · 2026-12-25
+
+- Update FastAPI to 0.168.4.
+
 ## [1.12.4](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.4) · 2026-12-24
 
 - Update Vite to 8.4.5 for frontend builds.
