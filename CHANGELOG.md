@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.12.6](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.6) · 2026-12-28
+
+- Update Lucide React to 1.96.0 and Vite to 8.4.6.
+
 ## [1.12.5](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.5) · 2026-12-25
 
 - Update FastAPI to 0.168.4.
