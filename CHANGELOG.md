@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.12.7](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.7) · 2026-12-29
+
+- Update FastAPI to 0.168.5.
+- Update Radix Select to 2.5.2 and TanStack Query to 5.108.10.
+
 ## [1.12.6](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.6) · 2026-12-28
 
 - Update Lucide React to 1.96.0 and Vite to 8.4.6.
