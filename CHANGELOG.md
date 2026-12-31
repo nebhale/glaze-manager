@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.12.9](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.9) · 2026-12-31
+
+- Update TanStack Query to 5.109.0 and Orval to 8.57.0.
+
 ## [1.12.8](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.8) · 2026-12-30
 
 - Update Radix Select to 2.5.3, TanStack Query to 5.108.11, and Orval to 8.56.0.
