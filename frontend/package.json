@@ -1,7 +1,7 @@
 {
   "name": "glaze-manager-web",
   "private": true,
-  "version": "1.12.10",
+  "version": "1.12.11",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -30,6 +30,9 @@
     "vite": "^8.4.6"
   },
   "overrides": {
-    "minimatch": "^11.0.1"
+    "minimatch": "^11.0.1",
+    "orval": {
+      "js-yaml@4.3.2": "4.3.3"
+    }
   }
 }
