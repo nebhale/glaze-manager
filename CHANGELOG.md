@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.12.10](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.10) · 2026-12-31
+
+- Update FastAPI to 0.169.1.
+
 ## [1.12.9](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.9) · 2026-12-31
 
 - Update TanStack Query to 5.109.0 and Orval to 8.57.0.
