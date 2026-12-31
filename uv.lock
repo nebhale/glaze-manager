@@ -80,7 +80,7 @@ wheels = [
 
 [[package]]
 name = "glaze-manager"
-version = "1.12.8"
+version = "1.12.9"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
