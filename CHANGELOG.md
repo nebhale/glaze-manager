@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.12.11](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.11) · 2026-12-31
+
+- Update Orval’s development dependency `js-yaml` to 4.3.3 to fix [CVE-2026-162278](https://github.com/advisories/GHSA-2xrw-5p2q-h55j).
+
 ## [1.12.10](https://github.com/nebhale/glaze-manager/releases/tag/v1.12.10) · 2026-12-31
 
 - Update FastAPI to 0.169.1.
